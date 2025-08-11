@@ -1,0 +1,35 @@
+package {{.PackageName}}_test
+
+import (
+	"testing"
+	"fmt"
+	"encoding/json"
+
+	"github.com/stretchr/testify/require"
+	"{{.ModulePath}}/{{.PackageName}}"
+	"{{.ModulePath}}/{{.PackageName}}/mocks"
+)
+
+func Fuzz_{{.FuncName}}(f *testing.F) {
+	{{range .SeedArgs}}
+	f.Add({{.}})
+	{{end}}
+
+	f.Fuzz(func(t *testing.T, {{.ParamList}}) {
+		var err error
+
+		mockStub := &mocks.ChaincodeStub{}
+		mockCtx := &mocks.TransactionContext{}
+		mockCtx.GetStubReturns(mockStub)
+
+		contract := &{{.PackageName}}.{{.StructName}}{}
+		{{range .StubMockWithAssertions}}
+		{{if .Setup}}
+		{{.Setup}}
+		{{end}}
+		{{.StubMock}}
+		{{.CallLine}}
+		{{.Assertion}}
+		{{end}}
+	})
+}
